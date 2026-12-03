@@ -608,82 +608,127 @@
             </form>
         </section>
         <script>
-                (function () {
-                    const URL_KAS = "https://script.google.com/macros/s/AKfycbzGJAI7YBmOHaqoZz8Uh9xOIjA06tyLUxFk1QEJJX5nhhIhcZDbxqJ-jdtG9L-FjiduBw/exec";
+            (function () {
+                const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzGJAI7YBmOHaqoZz8Uh9xOIjA06tyLUxFk1QEJJX5nhhIhcZDbxqJ-jdtG9L-FjiduBw/exec";
 
-                    function samakanTeks(teks) {
-                        return String(teks || "").trim().toLowerCase();
-                    }
+                function samakanTeks(teks) {
+                    return String(teks || "").trim().toLowerCase();
+                }
 
-                    function formatRupiah(angka) {
-                        const bersih = String(angka || "0").replace(/[^\d]/g, "");
-                        const nilai = Number(bersih || 0);
-                        return "Rp " + nilai.toLocaleString("id-ID");
-                    }
+                function formatRupiah(angka) {
+                    const bersih = String(angka || "0").replace(/[^\d]/g, "");
+                    const nilai = Number(bersih || 0);
+                    return "Rp " + nilai.toLocaleString("id-ID");
+                }
 
-                    function terapkanKeTabelAsli(rows) {
-                        const tbody = document.getElementById("kas-table-body");
-                        if (!tbody) return;
+                function terapkanKeTabelAsli(rows) {
+                    const tbody = document.getElementById("kas-table-body");
+                    if (!tbody) return;
 
-                        const judulBulan = document.getElementById("current-month-title");
-                        const bulanAktif = judulBulan
-                            ? samakanTeks(judulBulan.textContent.replace(/bulan\s*:?/i, ""))
-                            : "";
+                    const judulBulan = document.getElementById("current-month-title");
+                    const bulanAktif = judulBulan
+                        ? samakanTeks(judulBulan.textContent.replace(/bulan\s*:?/i, ""))
+                        : "";
 
-                        const trList = Array.from(tbody.querySelectorAll("tr"));
-                        if (trList.length === 0) return;
+                    const trList = Array.from(tbody.querySelectorAll("tr"));
+                    if (trList.length === 0) return;
 
-                        rows.forEach((r) => {
-                            const namaSheet = samakanTeks(r[1]);
-                            const bulanSheet = samakanTeks(r[2]);
-                            const nominalSheet = r[3];
-                            const statusSheet = String(r[4] || "").trim();
+                    rows.forEach((r) => {
+                        const namaSheet = samakanTeks(r[1]);
+                        const bulanSheet = samakanTeks(r[2]);
+                        const nominalSheet = r[3];
+                        const statusSheet = String(r[4] || "").trim();
 
-                            if (!namaSheet) return;
-                            if (bulanAktif && bulanSheet && bulanAktif !== bulanSheet) return;
+                        if (!namaSheet) return;
+                        if (bulanAktif && bulanSheet && bulanAktif !== bulanSheet) return;
 
-                            trList.forEach((tr) => {
-                                const sel = tr.querySelectorAll("td");
-                                if (sel.length < 4) return;
+                        trList.forEach((tr) => {
+                            const sel = tr.querySelectorAll("td");
+                            if (sel.length < 4) return;
 
-                                const namaTabel = samakanTeks(sel[1].textContent);
-                                if (namaTabel && (namaTabel === namaSheet || namaTabel.includes(namaSheet) || namaSheet.includes(namaTabel))) {
-                                    if (nominalSheet !== "" && nominalSheet !== undefined && nominalSheet !== null) {
-                                        sel[2].textContent = formatRupiah(nominalSheet);
-                                    }
-                                    if (statusSheet) {
-                                        sel[3].textContent = statusSheet;
-                                    }
+                            const namaTabel = samakanTeks(sel[1].textContent);
+                            if (namaTabel && (namaTabel === namaSheet || namaTabel.includes(namaSheet) || namaSheet.includes(namaTabel))) {
+                                if (nominalSheet !== "" && nominalSheet !== undefined && nominalSheet !== null) {
+                                    sel[2].textContent = formatRupiah(nominalSheet);
                                 }
-                            });
-                        });
-                    }
-
-                    async function sinkronStatusKas() {
-                        try {
-                            const res = await fetch(URL_KAS);
-                            const json = await res.json();
-                            if (!json || !Array.isArray(json.data) || json.data.length <= 1) return;
-
-                            const rows = json.data.slice(1).filter((r) => Array.isArray(r) && (r[1] || r[3] || r[4]));
-                            if (rows.length === 0) return;
-
-                            terapkanKeTabelAsli(rows);
-
-                            const tbody = document.getElementById("kas-table-body");
-                            if (tbody) {
-                                const observer = new MutationObserver(() => {
-                                    observer.disconnect();
-                                    terapkanKeTabelAsli(rows);
-                                    observer.observe(tbody, {childList: true, subtree: true});
-                                });
-                                observer.observe(tbody, {childList: true, subtree: true});
+                                if (statusSheet) {
+                                    sel[3].textContent = statusSheet;
+                                }
                             }
-                        } catch (e) { }
-                    }
+                        });
+                    });
+                }
 
-                    window.addEventListener("DOMContentLoaded", sinkronStatusKas);
-                })();
+                async function sinkronStatusKas() {
+                    try {
+                        const res = await fetch(URL_SCRIPT + "?sheet=Sheet2");
+                        const json = await res.json();
+                        if (!json || !Array.isArray(json.data) || json.data.length <= 1) return;
+
+                        const rows = json.data.slice(1).filter((r) => Array.isArray(r) && (r[1] || r[3] || r[4]));
+                        if (rows.length === 0) return;
+
+                        terapkanKeTabelAsli(rows);
+
+                        const tbody = document.getElementById("kas-table-body");
+                        if (tbody) {
+                            const observer = new MutationObserver(() => {
+                                observer.disconnect();
+                                terapkanKeTabelAsli(rows);
+                                observer.observe(tbody, {childList: true, subtree: true});
+                            });
+                            observer.observe(tbody, {childList: true, subtree: true});
+                        }
+                    } catch (e) { }
+                }
+
+                // --- INI BAGIAN KIRIM ADMIN KAS YANG BARU ---
+                async function kirimAdminKasKeSheets() {
+                    const elSiswa = document.getElementById("kas-edit-siswa");
+                    const elBulan = document.getElementById("kas-edit-bulan");
+                    const elNominal = document.getElementById("kas-edit-nominal");
+
+                    const namaSiswa = elSiswa ? String(elSiswa.value || "").trim() : "";
+                    const bulan = elBulan ? String(elBulan.value || "").trim() : "";
+                    const nominal = elNominal ? String(elNominal.value || "").trim() : "";
+
+                    if (!namaSiswa) return;
+
+                    const params = new URLSearchParams();
+                    params.append("sheetName", "Sheet2");
+                    params.append("NamaSiswa", namaSiswa);
+                    if (bulan) params.append("Bulan", bulan);
+                    if (nominal) params.append("NominalBayar", nominal.replace(/[^\d]/g, ""));
+                    params.append("Status", nominal ? "Lunas" : "Belum");
+
+                    try {
+                        await fetch(URL_SCRIPT, {
+                            method: "POST",
+                            mode: "no-cors",
+                            body: params
+                        });
+                    } catch (e) {}
+                }
+
+                document.addEventListener("click", function (event) {
+                    const tombol = event.target.closest("button");
+                    if (!tombol) return;
+
+                    const onclickText = String(tombol.getAttribute("onclick") || "").toLowerCase();
+                    const wadah = tombol.closest("div, section");
+                    const idWadah = wadah ? String(wadah.id || "").toLowerCase() : "";
+
+                    if (
+                        tombol.closest("#admin-kas-box") ||
+                        onclickText.includes("updatekasdata") ||
+                        idWadah.includes("kas")
+                    ) {
+                        kirimAdminKasKeSheets();
+                    }
+                });
+
+                window.addEventListener("DOMContentLoaded", sinkronStatusKas);
+            })();
         </script>
 
         <!-- 7. ABSENSI SECTION -->
